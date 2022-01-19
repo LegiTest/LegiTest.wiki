@@ -185,6 +185,8 @@ Contrairement à ce que pourrait indiquer son emplacement, ce fichier est égale
 - `sources` : les liens vers les pages officielles ayant servi à définir les arguments et la question. Habituellement : le dossier législatif, le scrutin public et le compte-rendu de séance. Si disponible, également l’amendement.
     - `name` : Le nom du lien.
     - `link` : l’URL de la page.
+- `invert_votes` : valeur booléenne qui inverse les résultats du vote (pour -> contre et contre -> pour). Utile lorsque le scrutin original contient une double négation et que l’on souhaite simplifier la formulation pour la rendre plus accessible.
+    - Exemple : Motion de **rejet** préalable pour la proposition de loi visant à **interdire** le glyphosate -> **interdiction** du glyphosate.
 
 Répétez l’opération pour chaque question.
 
