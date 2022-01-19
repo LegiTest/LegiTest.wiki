@@ -10,7 +10,7 @@ Ce fichier se situe dans `config/server/` et sert à ajuster des paramètres pro
 
 *Note : en pratique, il est nécessaire d’ajuster encore le fonctionnement interne du logiciel pour finaliser cette fonctionnalité.*
 
-Une « plateforme » est une instance du logiciel et dispose d’un endpoint API pour enregistrer les résultats.
+Une « plateforme » est une instance du logiciel et dispose d’un endpoint API pour enregistrer les résultats. Cela dit, une instance peut être déployée sur plusieurs plateformes.
 
 ```json
 [
@@ -90,3 +90,100 @@ twitter_api_oauth_secret = ""
 - Pour AbuseIPdb, la récupération du token se fait depuis votre espace membre. L’utilisation de AbuseIPdb ne devrait pas être obligatoire et il devrait être possible d’ajouter une option pour le désactiver.
 
 ## Client
+
+### organes.json
+
+Ce fichier se situe dans `config/client/` et définit la liste des organes politiques utilisés pour le test (les groupes parlementaires).  
+Contrairement à ce que pourrait indiquer son emplacement, ce fichier est également utilisé par le serveur de QuelParti (si disponible).
+
+Il est censé représenter la liste des organes politiques utilisés à l’AN.
+
+Ce fichier est utilisé par le script `compile-results.py` pour générer `data/acteurs.json`, utilisé par le client QuelParti.
+
+```json
+[
+    {
+        "id": 1,
+        "name": "Agir ensemble",
+        "abrev": "AGIR-E",
+        "display": true,
+        "color": "#C7C034",
+        "aliases": [
+            "PO771923"
+        ]
+    },
+    ...
+]
+```
+
+1. Renommez `organes.json.example` en `organes.json`.
+2. Entrez vos paramètres selon les informations suivantes :
+-  `id` est un identifiant arbitraire utilisé en interne (`group_id` dans la base de données). Incrémentez-le à chaque fois que vous ajoutez un groupe.
+- `name` est le nom complet du groupe (à raccourcir éventuellement, s’il est beaucoup trop long pour l’affichage dans l’application).
+- `abrev` est l’abréviation du nom du groupe.
+- `display` définit si le groupe est affiché dans la liste des organes politiques ou non. Cette variable est généralement à `true` pour tous les groupes sauf NI, qui n’est pas un groupe parlementaire.
+- `color` : la couleur officielle du groupe.
+- `aliases` : les organes parlementaires que l’on considère comme apparentés au groupe. Les votes des parlementaires de ce groupe apparenté seront comptés dans les votes du groupe parent.
+    - Exemple : les voix des membres du groupe Nouvelle Gauche (NG) seront comptabilisés pour le groupe Socialistes et apparentés (SOC).
+    - Plus d’informations sur [la méthodologie](https://github.com/QuelParti/QuelParti/blob/main/METHODOLOGY.md).
+
+Répétez l’opération pour chaque groupe parlementaire.
+
+### picks.json
+
+Ce fichier se situe dans `config/client/` et définit la liste des questions du test.
+Contrairement à ce que pourrait indiquer son emplacement, ce fichier est également utilisé par le serveur de QuelParti (si disponible).
+
+```json
+    {
+        "id": "VTANR5L15V1713",
+        "question_id": 1,
+        "name": "Interdire le glyphosate",
+        "description": "Le glyphosate est l'herbicide le plus utilisé au monde. Son usage a été multiplié par 100 en 40 ans.",
+        "arguments": [
+            {
+                "type": "pour",
+                "comment": "Ce pesticide est dangereux pour la nature. Il est reconnu comme « probablement cancérigène » par l'OMS. Il est utilisé en masse dans l'agriculture industrielle. Écotoxique, il contamine les sols, l'air et l'eau, affectant gravement la biodiversité."
+            },
+            {
+                "type": "contre",
+                "comment": "À l'heure actuelle, il n'existe pas d'alternative qui soit aussi simple, rapide et peu coûteuse. Pour s'en passer, il serait nécessaire de changer nos pratiques culturales. Cela mettrait nos agriculteurs en difficulté."
+            }
+        ],
+        "question": "Proposition de loi : Interdire le glyphosate après deux ans de transition.",
+        "abbr": "l'interdiction du glyphosate",
+        "sources": [
+            {
+                "name": "Dossier législatif : Interdiction du glyphosate",
+                "link": "https://www.assemblee-nationale.fr/dyn/15/dossiers/glyphosate_interdiction"
+            },
+            {
+                "name": "Compte-rendu : Séance du jeudi 21 février 2019",
+                "link": "https://www.assemblee-nationale.fr/dyn/15/comptes-rendus/seance/session-ordinaire-de-2018-2019/deuxieme-seance-du-jeudi-21-fevrier-2019"
+            },
+            {
+                "name": "Scrutin public sur la motion de renvoi en commission, déposée par M. Gilles Le Gendre, de la proposition de loi demandant l'interdiction du glyphosate (première lecture).",
+                "link": "https://www2.assemblee-nationale.fr/scrutins/detail/(legislature)/15/(num)/1713"
+            }
+        ],
+        "invert_votes": true
+    },
+    ... 
+```
+
+1. Renommez `picks.json.example` en `picks.json`.
+2. Entrez vos paramètres selon les informations suivantes :
+- `id`: l’identifiant du scrutin public dans les données ouvertes de l’Assemblée nationale.
+- `question_id` est un identifiant arbitraire utilisé en interne (`question_id` dans la base de données). Incrémentez-le à chaque fois que vous ajoutez une question.
+- `name` : le nom de la question, en titre dans l’application.
+- `description` : la description de la question, qui doit être la plus objective possible et ne pas rentrer dans les détails. Elle doit définir en quelques mots les termes techniques de la question qui pourraient ne pas être grand public.
+- `arguments` : un tableau d’objets listant les arguments des députés.
+    - `type`: doit être `pour`, `contre` ou `abstention`. L’argument `abstention doit être évité autant que possible dans la mesure où il ne définirait pas toutes les raisons des députés abstentionnistes en un seul argument.
+    - `comment` : le texte de l’argument. Dans QuelParti, il s’agit essentiellement de citations des députés.
+- `question` : la question finale posée à l’utilisateur, qui doit cliquer sur Pour, Contre ou Abstention. Doit être courte et reformuler le titre de la question sous la forme interrogative.
+- `abbr` : le titre de la question en version abrégée pour un usage dans le tableau détaillé après l’écran des résultats.
+- `sources` : les liens vers les pages officielles ayant servi à définir les arguments et la question. Habituellement : le dossier législatif, le scrutin public et le compte-rendu de séance. Si disponible, également l’amendement.
+    - `name` : Le nom du lien.
+    - `link` : l’URL de la page.
+
+Répétez l’opération pour chaque question.
