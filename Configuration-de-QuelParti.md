@@ -187,3 +187,48 @@ Contrairement à ce que pourrait indiquer son emplacement, ce fichier est égale
     - `link` : l’URL de la page.
 
 Répétez l’opération pour chaque question.
+
+## Filtres
+
+Cette section concerne les **filtres anti-spam du serveur de QuelParti**. Si vous n’utilisez pas le module serveur, vous pouvez passer cette étape.
+
+L’arborescence des dossiers de configuration des filtres est définie comme suit :
+```
+/config/
+├─ filters/
+│  ├─ generated/
+│  │  ├─ asn-list.csv
+│  │  ├─ asn-blacklist.csv
+│  │  ├─ ip-whitelist.csv
+│  │  ├─ ip-blacklist.csv
+│  ├─ custom/
+│  │  ├─ asn-list.csv
+│  │  ├─ asn-blacklist.csv
+│  │  ├─ ip-whitelist.csv
+│  │  ├─ ip-blacklist.csv
+```
+
+- Les fichiers dans le dossier `generated/` ont été générés par le script `scripts/filters/generate.sh`.
+- Les fichiers dans le dossier `custom/` sont des ajouts manuels à cette liste, qui sont simplement ajoutés aux fichiers `config/custom/generated/` par le script mentionné ci-dessus, lors de la récupération des listes de filtres.
+
+Les IPv4 dans ces fichiers sont représentés sous la forme de nombres entiers (i32) afin d’accélérer le traitement dans le logiciel.
+
+Leur syntaxe est définie comme suit :
+- `asn-list.csv` définit la liste des numéros d’AS du monde entier et leurs plages d’IPv4. Cette liste de 15 Mo est utilisée pour éviter que le programme recoure à des bibliothèques tierces pour fonctionner (notamment `whois`).
+    - Première colonne : Première IP de la plage d’IPv4.
+    - Deuxième colonne : Dernière IP de la plage d’IPv4.
+    - Troisième colonne : Le numéro d’AS.
+    - Exemple : `0,16777215,41887`.
+- `asn-blacklist.csv` est la liste des numéros d’AS bloqués par QuelParti. Une IP appartenant à ces AS ne sera pas comptabilisée dans les résultats et recevra un `abuse_code` spécifique pour l’identifier dans la base de données.
+    - Première colonne : le numéro d’AS.
+    - Seconde colonne : le `abuse_code` associé.
+    - Exemple : `612,1100`.
+- `ip-whitelist.csv` est la liste des plages IPv4 autorisées par QuelParti. Une IP ne faisant pas partie de ces plages d’IP ne sera pas comptabilisée dans les résultats et recevra l’`abuse_code` 1000. Par défaut, QuelParti whitelist les IPv4 françaises (et outre-mer) uniquement.
+    - Première colonne : Première IP de la plage d’IPv4.
+    - Seconde colonne : Dernière IP de la plage d’IPv4.
+    - Exemple : `28536832,28540927`.
+- `ip-blacklist.csv` est la liste des IPv4 uniques et des plages IPv4 bloquées par QuelParti. Une IP présente dans cette liste ne sera pas comptabilisée dans les résultats et recevra un `abuse_code` spécifique.
+    - Première colonne : Première IP de la plage d’IPv4. S’il ne s’agit que d’une seule IP, cette colomne correspond alors à l’IP en question.
+    - Deuxième colonne : Dernière IP de la plage d’IPv4. S’il ne s’agit que d’une seule IP, ce champ est vide.
+    - Troisième colonne : l’`abuse_code` associé à l’IP ou la plage.
+    - Exemple : `2953470920,,1001`.
